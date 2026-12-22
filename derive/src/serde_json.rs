@@ -323,42 +323,26 @@ pub fn derive_ser_json_enum(enum_: &Enum, crate_name: &str) -> TokenStream {
             } => {
                 let mut items = String::new();
                 let mut field_names = vec![];
-                let last = contents.fields.len().saturating_sub(1);
-                for (index, field) in contents.fields.iter().enumerate() {
+                l!(items, "let mut first_field_was_serialized = false;");
+                for field in contents.fields.iter() {
                     if let Some(name) = &&field.field_name {
                         let proxied_field = ser_proxy_guard(name, field);
-                        if index == last {
-                            if field.ty.base() == "Option" {
-                                l!(
-                                    items,
-                                    "if {}.is_some(){{s.field(d+1, \"{}\");{}.ser_json(d+1, s);}}",
-                                    name,
-                                    name,
-                                    proxied_field
-                                )
-                            } else {
-                                l!(
-                                    items,
-                                    "s.field(d+1, \"{}\");{}.ser_json(d+1, s);",
-                                    name,
-                                    proxied_field
-                                )
-                            }
-                        } else if field.ty.base() == "Option" {
-                            l!(
-                                    items,
-                                    "if {}.is_some(){{s.field(d+1, \"{}\");{}.ser_json(d+1, s);s.conl();}}",
-                                    name,
-                                    name,
-                                    proxied_field
-                                );
-                        } else {
+                        let field_header = format!(
+                            "if first_field_was_serialized {{ s.conl(); }}
+                            first_field_was_serialized = true;
+                            s.field(d+1, \"{}\");",
+                            name
+                        );
+                        if field.ty.base() == "Option" {
                             l!(
                                 items,
-                                "s.field(d+1, \"{}\");{}.ser_json(d+1, s);s.conl();",
+                                "if {}.is_some() {{ {} {}.ser_json(d+1, s); }}",
                                 name,
+                                field_header,
                                 proxied_field
                             );
+                        } else {
+                            l!(items, "{} {}.ser_json(d+1, s);", field_header, proxied_field);
                         }
                         field_names.push(name.clone());
                     }

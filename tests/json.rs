@@ -848,6 +848,32 @@ fn de_ser_enum_complex() {
 }
 
 #[test]
+fn ser_enum_struct_variant_none_fields() {
+    #[derive(DeJson, SerJson, PartialEq, Debug)]
+    pub enum Foo {
+        A {
+            a: Option<i32>,
+            b: i32,
+            c: Option<i32>,
+        },
+    }
+
+    let cases = [
+        (Some(1), None, r#"{"A":{"a":1,"b":2}}"#),
+        (None, Some(3), r#"{"A":{"b":2,"c":3}}"#),
+        (None, None, r#"{"A":{"b":2}}"#),
+    ];
+
+    for (a, c, json) in cases {
+        let test = Foo::A { a, b: 2, c };
+        let serialized = SerJson::serialize_json(&test);
+        assert_eq!(serialized, json);
+        let deserialized: Foo = DeJson::deserialize_json(&serialized).unwrap();
+        assert_eq!(deserialized, test);
+    }
+}
+
+#[test]
 fn test_various_escapes() {
     let json = r#""\n\t\u0020\f\b\\\"\/\ud83d\uDE0B\r""#;
     let unescaped: String = DeJson::deserialize_json(json).unwrap();
