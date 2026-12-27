@@ -28,8 +28,8 @@ pub fn derive_ser_ron_proxy(proxy_type: &str, type_: &str, crate_name: &str) -> 
 pub fn derive_de_ron_proxy(proxy_type: &str, type_: &str, crate_name: &str) -> TokenStream {
     format!(
         "impl {}::DeRon for {} {{
-            fn de_ron(_s: &mut {}::DeRonState, i: &mut core::str::Chars) -> ::core::result::Result<Self, {}::DeRonErr> {{
-                let proxy: {} = {}::DeRon::deserialize_ron(i)?;
+            fn de_ron(s: &mut {}::DeRonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self, {}::DeRonErr> {{
+                let proxy: {} = {}::DeRon::de_ron(s, i)?;
                 ::core::result::Result::Ok(Into::into(&proxy))
             }}
         }}",
@@ -272,7 +272,7 @@ pub fn derive_de_ron_struct(struct_: &Struct, crate_name: &str) -> TokenStream {
 
     format!(
         "impl{} {}::DeRon for {}{} {{
-            fn de_ron(s: &mut {}::DeRonState, i: &mut core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
+            fn de_ron(s: &mut {}::DeRonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
                 ::core::result::Result::Ok({})
             }}
         }}", 
@@ -309,7 +309,7 @@ pub fn derive_de_ron_struct_unnamed(struct_: &Struct, crate_name: &str) -> Token
 
     format! ("
         impl{} {}::DeRon for {}{} {{
-            fn de_ron(s: &mut {}::DeRonState, i: &mut core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
+            fn de_ron(s: &mut {}::DeRonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
                 s.paren_open(i)?;
                 let r = Self({});
                 s.paren_close(i)?;
@@ -500,7 +500,7 @@ pub fn derive_de_ron_enum(enum_: &Enum, crate_name: &str) -> TokenStream {
 
     format! ("
         impl{} {}::DeRon for {}{} {{
-            fn de_ron(s: &mut {}::DeRonState, i: &mut core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
+            fn de_ron(s: &mut {}::DeRonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self,{}::DeRonErr> {{
                 // we are expecting an identifier
                 s.ident(i)?;
                 ::core::result::Result::Ok(match s.identbuf.as_ref() {{

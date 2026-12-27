@@ -257,7 +257,7 @@ pub fn derive_de_json_proxy(proxy_type: &str, type_: &str, crate_name: &str) -> 
     format!(
         "impl {}::DeJson for {} {{
             #[allow(clippy::ignored_unit_patterns)]
-            fn de_json(s: &mut {}::DeJsonState, i: &mut core::str::Chars) -> ::core::result::Result<Self, {}::DeJsonErr> {{
+            fn de_json(s: &mut {}::DeJsonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self, {}::DeJsonErr> {{
                 let proxy: {} = {}::DeJson::de_json(s, i)?;
                 ::core::result::Result::Ok(Into::into(&proxy))
             }}
@@ -285,7 +285,7 @@ pub fn derive_de_json_struct(struct_: &Struct, crate_name: &str) -> TokenStream 
     format!(
         "impl{} {}::DeJson for {}{} {{
             #[allow(clippy::ignored_unit_patterns)]
-            fn de_json(s: &mut {}::DeJsonState, i: &mut core::str::Chars) -> ::core::result::Result<Self,
+            fn de_json(s: &mut {}::DeJsonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self,
             {}::DeJsonErr> {{
                 ::core::result::Result::Ok({{ {} }})
             }}
@@ -528,7 +528,7 @@ pub fn derive_de_json_enum(enum_: &Enum, crate_name: &str) -> TokenStream {
     let mut r = format!(
         "impl{} {}::DeJson for {}{} {{
             #[allow(clippy::ignored_unit_patterns)]
-            fn de_json(s: &mut {}::DeJsonState, i: &mut core::str::Chars) -> ::core::result::Result<Self, {}::DeJsonErr> {{
+            fn de_json(s: &mut {}::DeJsonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self, {}::DeJsonErr> {{
                 match s.tok {{",
         generic_w_bounds, crate_name, enum_.name, generic_no_bounds, crate_name, crate_name
     );
@@ -666,7 +666,7 @@ pub fn derive_de_json_struct_unnamed(struct_: &Struct, crate_name: &str) -> Toke
     format! ("
         impl{} {}::DeJson for {}{} {{
             #[allow(clippy::ignored_unit_patterns)]
-            fn de_json(s: &mut {}::DeJsonState, i: &mut core::str::Chars) -> ::core::result::Result<Self,{}::DeJsonErr> {{
+            fn de_json(s: &mut {}::DeJsonState, i: &mut ::core::str::Chars) -> ::core::result::Result<Self,{}::DeJsonErr> {{
                 {}
                 ::core::result::Result::Ok(r)
             }}
