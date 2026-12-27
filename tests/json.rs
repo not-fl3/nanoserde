@@ -1408,3 +1408,75 @@ fn ts_rs_compat() {
     // make sure the old format can still be deserialized
     assert_eq!(tmp, DeJson::deserialize_json(old_expected).unwrap());
 }
+
+mod core_hygiene {
+    use nanoserde::{DeJson, SerJson};
+
+    #[allow(dead_code)]
+    mod core {}
+
+    #[derive(Debug, PartialEq, SerJson, DeJson)]
+    struct Named {
+        a: i32,
+        b: String,
+    }
+
+    #[derive(Debug, PartialEq, SerJson, DeJson)]
+    struct Tuple(i32, String);
+
+    #[derive(Debug, PartialEq, SerJson, DeJson)]
+    enum Choice {
+        Unit,
+        Tuple(i32),
+        Struct { x: i32 },
+    }
+
+    #[derive(Debug, PartialEq, SerJson, DeJson)]
+    struct ProxyTarget(i32);
+
+    #[derive(Debug, PartialEq, SerJson, DeJson)]
+    #[nserde(proxy = "ProxyTarget")]
+    struct Proxied(i32);
+
+    impl From<&Proxied> for ProxyTarget {
+        fn from(v: &Proxied) -> Self {
+            ProxyTarget(v.0)
+        }
+    }
+
+    impl From<&ProxyTarget> for Proxied {
+        fn from(v: &ProxyTarget) -> Self {
+            Proxied(v.0)
+        }
+    }
+
+    #[test]
+    fn json_derive_macros_do_not_collide_with_local_core_module() {
+        let named = Named {
+            a: 42,
+            b: "ok".to_string(),
+        };
+        assert_eq!(
+            Named::deserialize_json(&named.serialize_json()).unwrap(),
+            named
+        );
+
+        let tuple = Tuple(7, "hi".to_string());
+        assert_eq!(
+            Tuple::deserialize_json(&tuple.serialize_json()).unwrap(),
+            tuple
+        );
+
+        let choice = Choice::Struct { x: 9 };
+        assert_eq!(
+            Choice::deserialize_json(&choice.serialize_json()).unwrap(),
+            choice
+        );
+
+        let proxied = Proxied(123);
+        assert_eq!(
+            Proxied::deserialize_json(&proxied.serialize_json()).unwrap(),
+            proxied
+        );
+    }
+}
